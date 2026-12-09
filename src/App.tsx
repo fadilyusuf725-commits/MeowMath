@@ -571,7 +571,6 @@ function MainMenuScreen({ profile, latestResults, completedCount, isMissionLocke
             <p className="eyebrow">PILIH PETUALANGAN</p>
             <h2 id="main-menu-heading" aria-label="Enam pintu Kota Mio">Mau bermain di mana?</h2>
           </div>
-          <p className="main-menu-board__hint">Tidak ada pilihan yang salah. Kamu boleh kembali kapan saja.</p>
         </div>
         <div className="main-menu-grid">
           <button aria-label="Materi Bangun Ruang" type="button" className="main-menu-card main-menu-card--materials" onClick={onGoMaterials}>
