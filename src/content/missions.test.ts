@@ -10,6 +10,18 @@ describe('bank konten MeowMath', () => {
     expect(new Set(challengeIds).size).toBe(challengeIds.length)
   })
 
+  it('menggunakan nama Kota Mio pada misi tanpa mengubah id penyimpanan', () => {
+    const welcomeMission = missions.find((mission) => mission.id === 'diagnostic')
+    const finalMission = missions.find((mission) => mission.id === 'kota-meow')
+
+    expect(welcomeMission?.title).toBe('Pintu Kota Mio')
+    expect(welcomeMission?.story).toContain('Kota Mio')
+    expect(finalMission?.id).toBe('kota-meow')
+    expect(finalMission?.title).toBe('Arsitek Kota Mio')
+    expect(finalMission?.story).toContain('Kota Mio')
+    expect([welcomeMission?.title, welcomeMission?.story, finalMission?.title, finalMission?.story].join(' ')).not.toContain('Kota Meow')
+  })
+
   it('memberikan tepat satu jawaban benar yang sah untuk setiap soal pilihan dan tampak', () => {
     for (const mission of missions) {
       for (const challenge of mission.challenges) {
@@ -22,6 +34,9 @@ describe('bank konten MeowMath', () => {
         if (challenge.type === 'projection') {
           expect(challenge.correctIndex).toBeGreaterThanOrEqual(0)
           expect(challenge.correctIndex).toBeLessThan(challenge.options.length)
+          expect(challenge.options[challenge.correctIndex]).toEqual(
+            deriveOrthographicProjection(challenge.object, challenge.view),
+          )
           const signatures = challenge.options.map((projection) =>
             `${projection.view}:${projection.width}x${projection.height}:${projection.cells.map(projectionCellKey).join('|')}`,
           )
@@ -77,5 +92,25 @@ describe('bank konten MeowMath', () => {
         }
       }
     }
+  })
+
+  it('mengurutkan tangga dari puncak ke alas dan memakai koordinat peta dari atas ke bawah', () => {
+    const sequence = missions
+      .find((mission) => mission.id === 'bengkel-blok')
+      ?.challenges.find((challenge) => challenge.id === 'b-4')
+    const map = missions
+      .find((mission) => mission.id === 'kota-meow')
+      ?.challenges.find((challenge) => challenge.id === 'm-2')
+
+    expect(sequence).toMatchObject({
+      type: 'sequence',
+      initialOrder: ['puncak', 'alas', 'tengah'],
+      correctOrder: ['alas', 'tengah', 'puncak'],
+    })
+    expect(map).toMatchObject({
+      type: 'map',
+      target: { column: 2, row: 1 },
+      explanation: expect.stringContaining('atas ke bawah'),
+    })
   })
 })

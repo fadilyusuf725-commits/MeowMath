@@ -5,31 +5,17 @@ interface BlockBuilderProps {
   readonly grid: GridDimensions
   readonly shape: Shape
   readonly onToggle: (cell: Voxel) => void
-  readonly target: Shape
-  /** Tampilkan titik target hanya bila posisi memang dinilai. */
-  readonly showTargetCells?: boolean
 }
 
-export function BlockBuilder({ grid, shape, onToggle, target, showTargetCells = false }: BlockBuilderProps) {
+export function BlockBuilder({ grid, shape, onToggle }: BlockBuilderProps) {
   const occupied = new Set(shape.map((cell) => `${cell.x},${cell.y},${cell.z}`))
-  const targetOccupied = new Set(target.map((cell) => `${cell.x},${cell.y},${cell.z}`))
   return (
     <div className="builder">
-      <div className="builder-viewers">
-        <div>
-          <p className="mini-label">Target Mio</p>
-          <GeometryViewer shape={target} label="Model target yang perlu dibangun" accent="#8a67d6" compact />
-        </div>
-        <div>
-          <p className="mini-label">Bangunanmu</p>
-          <GeometryViewer shape={shape} label="Model yang sedang kamu bangun" accent="#ff9a5e" compact />
-        </div>
+      <div>
+        <p className="mini-label">Bangunanmu</p>
+        <GeometryViewer shape={shape} label="Model yang sedang kamu bangun" accent="#ff9a5e" compact />
       </div>
-      <div className="builder-instructions">
-        {showTargetCells
-          ? 'Pilih petak untuk menambah atau menghapus satu blok. Petak ungu adalah posisi target; blok hijau sudah tepat.'
-          : 'Pilih petak untuk menambah atau menghapus satu blok. Kamu boleh mulai dari petak mana pun; yang dinilai adalah bentuknya.'}
-      </div>
+      <div className="builder-instructions">Pilih petak untuk menambah atau menghapus satu blok. Gunakan petunjuk Mio jika perlu.</div>
       <div className="builder-axis-guide" aria-label="Petunjuk arah petak bangunan">
         <span><b>X / kolom:</b> dari kiri ke kanan</span>
         <span><b>Z / baris:</b> dari depan ke belakang</span>
@@ -47,23 +33,16 @@ export function BlockBuilder({ grid, shape, onToggle, target, showTargetCells = 
               {Array.from({ length: grid.depth }, (_, z) => z).flatMap((z) =>
                 Array.from({ length: grid.width }, (_, x) => {
                   const isFilled = occupied.has(`${x},${y},${z}`)
-                  const isTarget = showTargetCells && targetOccupied.has(`${x},${y},${z}`)
-                  const stateClass = isFilled && isTarget
-                    ? 'is-correct'
-                    : isFilled
-                      ? showTargetCells ? 'is-misplaced' : 'is-filled'
-                      : isTarget
-                        ? 'is-target'
-                        : ''
+                  const stateClass = isFilled ? 'is-filled' : ''
                   return (
                     <button
                       type="button"
                       className={`builder-cell ${stateClass}`}
                       key={`${x}-${y}-${z}`}
                       onClick={() => onToggle({ x, y, z })}
-                      aria-label={`${isFilled ? 'Hapus' : 'Tambah'} blok kolom ${x + 1}, baris ${z + 1}, lantai ${y + 1}${isTarget ? '; posisi target' : ''}`}
+                      aria-label={`${isFilled ? 'Hapus' : 'Tambah'} blok kolom ${x + 1}, baris ${z + 1}, lantai ${y + 1}`}
                     >
-                      {isFilled && isTarget ? '✓' : isFilled ? '■' : isTarget ? '•' : '+'}
+                      {isFilled ? '■' : '+'}
                     </button>
                   )
                 }),

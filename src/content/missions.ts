@@ -218,11 +218,11 @@ export const missions: readonly MissionDefinition[] = [
   {
     id: 'diagnostic',
     number: 0,
-    title: 'Pintu Kota Meow',
+    title: 'Pintu Kota Mio',
     shortTitle: 'Kenalan dulu',
     tpCode: 'Kenalan dulu',
     objective: 'Mio ingin mengenal cara berpikirmu sebelum kita mulai berkeliling kota.',
-    story: 'Kita ketuk pintu Kota Meow bersama. Tidak perlu takut salah; jawabanmu membantu Mio menemanimu dengan lebih baik.',
+    story: 'Kita ketuk pintu Kota Mio bersama. Tidak perlu takut salah; jawabanmu membantu Mio menemanimu dengan lebih baik.',
     color: 'yellow',
     icon: '🐾',
     challenges: [
@@ -519,7 +519,7 @@ export const missions: readonly MissionDefinition[] = [
       {
         type: 'projection',
         id: 't-3',
-        prompt: 'Pilih tampak samping kanan dari struktur Kota Meow ini.',
+        prompt: 'Pilih tampak samping kanan dari struktur Kota Mio ini.',
         object: bridge,
         view: 'right',
         options: projectionOptions(bridge, 'right', [balok232, cube2], 1),
@@ -532,11 +532,11 @@ export const missions: readonly MissionDefinition[] = [
   {
     id: 'kota-meow',
     number: 5,
-    title: 'Arsitek Kota Meow',
+    title: 'Arsitek Kota Mio',
     shortTitle: 'Bangun kotanya',
     tpCode: 'TP-6',
     objective: 'Menggabungkan idemu dan menemukan tempat yang tepat di peta.',
-    story: 'Kota Meow hampir selesai! Bantu Mio menata bangunan agar semua kucing mudah menemukan jalannya.',
+    story: 'Kota Mio hampir selesai! Bantu Mio menata bangunan agar semua kucing mudah menemukan jalannya.',
     color: 'green',
     icon: '🏙️',
     challenges: [
@@ -562,13 +562,13 @@ export const missions: readonly MissionDefinition[] = [
         rows: 4,
         target: { column: 2, row: 1 },
         targetLabel: 'Taman Kucing',
-        explanation: 'Kolom dihitung dari kiri ke kanan; baris dihitung dari bawah ke atas.',
-        hints: ['Cari kolom ketiga terlebih dahulu, lalu naik ke baris kedua.'],
+        explanation: 'Kolom dihitung dari kiri ke kanan; baris dihitung dari atas ke bawah.',
+        hints: ['Cari kolom ketiga terlebih dahulu, lalu pilih baris kedua dari atas.'],
       },
       {
         type: 'build',
         id: 'm-3',
-        prompt: 'Bangun Gerbang Kota Meow sama seperti cetak biru Mio.',
+        prompt: 'Bangun Gerbang Kota Mio sama seperti cetak biru Mio.',
         target: gateStructure,
         grid: { width: 3, height: 3, depth: 1 },
         matchMode: 'exact',

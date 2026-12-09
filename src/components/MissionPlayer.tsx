@@ -226,7 +226,7 @@ export function MissionPlayer({ mission, audioEnabled, onExit, onFinish }: Missi
   return (
     <main className="mission-page">
       <header className="mission-header">
-        <button aria-label="Keluar dari misi" className="text-button" type="button" onClick={onExit}>← Kembali ke Kota Meow</button>
+        <button aria-label="Keluar dari misi" className="text-button" type="button" onClick={onExit}>← Kembali ke Kota Mio</button>
         <div className="mission-progress-wrap" aria-label={`Kemajuan misi ${Math.round(progress)} persen`}>
           <span>{mission.tpCode}</span>
           <div className="mission-progress"><span style={{ width: `${progress}%` }} /></div>
@@ -404,8 +404,6 @@ function ChallengeInput({
       grid={challenge.grid}
       shape={buildShape}
       onToggle={onToggleBlock}
-      target={challenge.target}
-      showTargetCells={challenge.matchMode !== 'translation-independent'}
     />
   }
 
@@ -492,16 +490,16 @@ function ChallengeInput({
 
   return (
     <div className="map-challenge">
-      <p className="map-direction">Kolom dibaca dari kiri ke kanan. Baris dibaca dari bawah ke atas.</p>
+      <p className="map-direction">Kolom dibaca dari kiri ke kanan. Baris dibaca dari atas ke bawah.</p>
       <div
         className="meow-grid"
         role="grid"
-        aria-label="Peta berpetak Kota Meow"
+        aria-label="Peta berpetak Kota Mio"
         style={{ gridTemplateColumns: `repeat(${challenge.columns}, minmax(44px, 1fr))` }}
       >
         {Array.from({ length: challenge.columns * challenge.rows }, (_, index) => {
           const column = index % challenge.columns
-          const row = challenge.rows - 1 - Math.floor(index / challenge.columns)
+          const row = Math.floor(index / challenge.columns)
           const key = `${column},${row}`
           const isSelected = mapChoice === key
           return (

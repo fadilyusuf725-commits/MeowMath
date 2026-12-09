@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 test('Laboratorium Kubus tersedia di Materi, bukan di tengah misi', async ({ page }) => {
   await page.goto('/')
   await page.getByLabel('Nama panggilan').fill('Sita')
-  await page.getByRole('button', { name: /Masuk ke Kota Meow/ }).click()
+  await page.getByRole('button', { name: /Masuk ke Kota Mio/ }).click()
 
   await page.getByRole('button', { name: /Materi Bangun Ruang/ }).click()
   await expect(page.getByRole('heading', { name: 'Materi Bangun Ruang' })).toBeVisible()

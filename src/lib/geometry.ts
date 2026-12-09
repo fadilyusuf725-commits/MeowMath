@@ -12,7 +12,8 @@
  * coordinate on every axis is `(0, 0, 0)`. Projection `row` values remain
  * mathematical coordinates (they are not CSS row indices): front/right rows
  * grow upward and top rows grow away from the learner. A renderer may invert
- * a vertical axis when placing cells on screen.
+ * a vertical axis when placing cells on screen. Right-view columns are
+ * reversed so they match what the learner sees from the model's right side.
  */
 
 export interface Voxel {
@@ -557,7 +558,10 @@ export function deriveOrthographicProjection(
   const uniqueCells = new Map<string, ProjectionCell>();
 
   for (const voxel of normalized) {
-    const cell = projectVoxel(voxel, view);
+    const projected = projectVoxel(voxel, view);
+    const cell = view === "right"
+      ? { ...projected, column: dimensions.depth - 1 - projected.column }
+      : projected;
     uniqueCells.set(projectionCellKey(cell), cell);
   }
 

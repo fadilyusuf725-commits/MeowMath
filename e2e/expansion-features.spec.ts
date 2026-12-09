@@ -26,19 +26,25 @@ async function setFoldProgress(slider: Locator, value: number) {
 async function enterMeowMath(page: import('@playwright/test').Page, nickname = 'Dina') {
   await page.goto('/MeowMath/')
   await page.getByLabel('Nama panggilan').fill(nickname)
-  await page.getByRole('button', { name: /Masuk ke Kota Meow/ }).click()
+  await page.getByRole('button', { name: /Masuk ke Kota Mio/ }).click()
   await expect(page.getByRole('heading', { name: new RegExp(`Halo, ${nickname}`, 'i') })).toBeVisible()
 }
 
 async function openFromMainMenu(page: import('@playwright/test').Page, name: RegExp) {
-  await page.getByRole('button', { name: 'Kembali ke menu utama Kota Meow', exact: true }).click()
+  await page.getByRole('button', { name: 'Kembali ke menu utama Kota Mio', exact: true }).click()
   if (name.test('CP')) await page.getByText('Tempat untuk pendamping').click()
   await page.getByRole('button', { name }).click()
 }
 
 test('menu utama memisahkan materi, kurikulum, dan jaring-jaring dengan jelas', async ({ page }) => {
   await enterMeowMath(page, 'Lia')
-  await expect(page.getByRole('heading', { name: 'Enam pintu Kota Meow' })).toBeVisible()
+  await expect(page).toHaveTitle('MeowMath — Kota Mio')
+  await expect(page.getByRole('heading', { name: 'Enam pintu Kota Mio' })).toBeVisible()
+  await expect(page.locator('.main-menu-grid .main-menu-card b')).toHaveText([
+    'Lihat bentuk', 'Buka dan lipat', 'Misi Kota Mio', 'Bangun kotamu',
+  ])
+  const manifest = await page.evaluate(async () => await (await fetch('manifest.webmanifest')).json())
+  expect(manifest.name).toBe('MeowMath — Kota Mio')
   await expect(page.getByRole('button', { name: /Materi Bangun Ruang/ })).toBeVisible()
   await expect(page.getByRole('button', { name: /Jaring-jaring 3D/ })).toBeVisible()
   await expect(page.getByRole('button', { name: /Studio Arsitek/ })).toBeVisible()
@@ -114,7 +120,7 @@ test('materi dan semua jaring-jaring yang dapat dilipat memberi model 3D', async
 test('karya studio arsitektur tersimpan kembali pada perangkat yang sama', async ({ page }) => {
   await enterMeowMath(page, 'Reno')
   await page.getByRole('button', { name: /Studio Arsitek/ }).click()
-  await expect(page.getByRole('heading', { name: 'Jadilah arsitek Kota Meow' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Jadilah arsitek Kota Mio' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Studio Arsitek Mio' })).toBeVisible()
 
   await page.getByRole('button', { name: 'Pilih Balok', exact: true }).click()

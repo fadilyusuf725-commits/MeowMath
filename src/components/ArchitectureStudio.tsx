@@ -270,7 +270,7 @@ export function ArchitectureStudio({ initialDesign, onSave, onChange, maxCells =
   const initialGrid = cleanGrid(initialDesign?.grid)
   const [grid, setGrid] = useState<GridDimensions>(initialGrid)
   const [placedSolids, setPlacedSolids] = useState<ArchitecturePlacedSolid[]>(() => initialPlacements(initialDesign, initialGrid))
-  const [designTitle, setDesignTitle] = useState(initialDesign?.title?.trim().slice(0, 32) || 'Karya Kota Meow')
+  const [designTitle, setDesignTitle] = useState(initialDesign?.title?.trim().slice(0, 32) || 'Karya Kota Mio')
   const [selectedSolidId, setSelectedSolidId] = useState<ArchitectureSolidId>('kubus')
   const [coordinate, setCoordinate] = useState<Voxel>({ x: 0, y: 0, z: 0 })
   const [selectedPlacementId, setSelectedPlacementId] = useState<string | null>(null)
@@ -284,7 +284,7 @@ export function ArchitectureStudio({ initialDesign, onSave, onChange, maxCells =
     const restoredPlacements = initialPlacements(initialDesign, restoredGrid)
     setGrid(restoredGrid)
     setPlacedSolids(restoredPlacements)
-    setDesignTitle(initialDesign?.title?.trim().slice(0, 32) || 'Karya Kota Meow')
+    setDesignTitle(initialDesign?.title?.trim().slice(0, 32) || 'Karya Kota Mio')
     setSelectedSolidId(restoredPlacements[0]?.solidId ?? 'kubus')
     setCoordinate(restoredPlacements[0]?.origin ?? { x: 0, y: 0, z: 0 })
     setSelectedPlacementId(null)
@@ -300,7 +300,7 @@ export function ArchitectureStudio({ initialDesign, onSave, onChange, maxCells =
 
   const draft = useMemo<Omit<ArchitectureStudioDesign, 'savedAt'>>(
     () => ({
-      title: designTitle.trim() || 'Karya Kota Meow',
+      title: designTitle.trim() || 'Karya Kota Mio',
       grid: { ...grid },
       shape: architecturePlacementsToShape(placedSolids),
       placedSolids: placedSolids.map((placement) => ({ ...placement, origin: { ...placement.origin } })),
@@ -480,7 +480,7 @@ export function ArchitectureStudio({ initialDesign, onSave, onChange, maxCells =
         <div style={{ display: 'grid', gap: '1rem', minWidth: 0 }}>
           <section aria-label="Kanvas arsitektur tiga dimensi" style={{ ...panelStyle, background: '#f6fcfb', borderColor: '#d6eee8', padding: '.75rem' }}>
             <div style={{ alignItems: 'center', display: 'flex', flexWrap: 'wrap', gap: '.55rem', justifyContent: 'space-between', margin: '.1rem .2rem .65rem' }}>
-              <div><p className="mini-label" style={{ marginBottom: '.12rem' }}>KANVAS KOTA MEOW</p><strong style={{ color: '#4d4255', fontSize: '.95rem' }}>Sumbu X–Y–Z</strong></div>
+              <div><p className="mini-label" style={{ marginBottom: '.12rem' }}>KANVAS KOTA MIO</p><strong style={{ color: '#4d4255', fontSize: '.95rem' }}>Sumbu X–Y–Z</strong></div>
               <div className="camera-controls" aria-label="Pilih arah kanvas" style={{ margin: 0 }}>{cameraViews.map((camera) => <button type="button" key={camera.id} className={view === camera.id ? 'is-active' : ''} onClick={() => setView(camera.id)}>{camera.label}</button>)}</div>
             </div>
             <div aria-label="Arti warna sumbu koordinat" style={{ display: 'flex', flexWrap: 'wrap', gap: '.4rem .65rem', margin: '0 .2rem .6rem' }}>

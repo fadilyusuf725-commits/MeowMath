@@ -615,7 +615,7 @@ export const curriculumMenuData: CurriculumMenuData = {
       {
         code: 'CP-GEO-4',
         summary: 'Menentukan lokasi pada peta dengan sistem berpetak.',
-        meowMathTranslation: 'Murid menempatkan bangunan Kota Meow pada petak yang tepat dan menjelaskan lokasinya.',
+        meowMathTranslation: 'Murid menempatkan bangunan Kota Mio pada petak yang tepat dan menjelaskan lokasinya.',
       },
     ],
     sources: [
@@ -655,7 +655,7 @@ export const curriculumMenuData: CurriculumMenuData = {
         objective: 'Murid dapat mengurai kubus, balok, dan gabungannya menjadi bagian penyusun dengan strategi yang masuk akal.',
         materialScope: 'Komposisi-dekomposisi, bagian tampak dan tersembunyi, serta susunan lapis.',
         learningEvidence: 'Menunjukkan bagian penyusun dan menjelaskan strategi penguraian.',
-        missionName: 'Gudang Kota Meow',
+        missionName: 'Gudang Kota Mio',
       },
       {
         code: 'TP-3',
@@ -683,7 +683,7 @@ export const curriculumMenuData: CurriculumMenuData = {
         objective: 'Murid dapat menentukan dan menjelaskan lokasi objek pada peta berpetak sebagai penerapan hubungan posisi.',
         materialScope: 'Peta berpetak, arah, lokasi, dan perpindahan sederhana.',
         learningEvidence: 'Menentukan lokasi dengan tepat dan menjelaskan perpindahan atau relasinya.',
-        missionName: 'Arsitek Kota Meow',
+        missionName: 'Arsitek Kota Mio',
       },
     ],
     atpFlow:

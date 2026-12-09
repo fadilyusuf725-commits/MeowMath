@@ -7,14 +7,14 @@ async function completeDiagnostic(page: import('@playwright/test').Page) {
     await page.getByRole('button', { name: 'Periksa jawaban' }).click()
     await page.getByRole('button', { name: index === answers.length - 1 ? 'Selesaikan misi' : 'Lanjutkan' }).click()
   }
-  await page.getByRole('button', { name: /Kembali ke Kota Meow/ }).click()
+  await page.getByRole('button', { name: /Kembali ke Kota Mio/ }).click()
 }
 
 test('Gudang Mio mendukung seret-lepas dan pilihan ketuk untuk memasangkan benda', async ({ page }) => {
   await page.goto('/')
   await page.getByLabel('Nama panggilan').fill('MioKecil')
-  await page.getByRole('button', { name: /Masuk ke Kota Meow/ }).click()
-  await page.getByRole('button', { name: /Misi Kota Meow/ }).click()
+  await page.getByRole('button', { name: /Masuk ke Kota Mio/ }).click()
+  await page.getByRole('button', { name: /Misi Kota Mio/ }).click()
   await page.getByRole('button', { name: /^Mulai misi/ }).click()
   await completeDiagnostic(page)
 

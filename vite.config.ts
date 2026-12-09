@@ -10,7 +10,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
       manifest: {
-        name: 'MeowMath — Kota Meow',
+        name: 'MeowMath — Kota Mio',
         short_name: 'MeowMath',
         description: 'Petualangan geometri ruang untuk murid kelas V.',
         theme_color: '#ff8b5e',

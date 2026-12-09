@@ -201,7 +201,7 @@ export async function listCreativeDesigns(profileId: string): Promise<CreativeDe
 }
 
 export async function saveCreativeDesign(input: SaveCreativeDesignInput): Promise<CreativeDesign> {
-  const title = input.title.trim().slice(0, 32) || 'Karya Kota Meow'
+  const title = input.title.trim().slice(0, 32) || 'Karya Kota Mio'
   const grid = {
     width: input.grid.width,
     height: input.grid.height,

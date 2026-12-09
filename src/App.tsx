@@ -132,7 +132,9 @@ function App() {
       return
     }
     const storedDesigns = await listCreativeDesigns(profileId)
-    setCreativeDesigns(storedDesigns)
+    setCreativeDesigns(storedDesigns.map((design) => (
+      design.title === 'Karya Kota Meow' ? { ...design, title: 'Karya Kota Mio' } : design
+    )))
   }
 
   async function handleCreateProfile(event: React.FormEvent<HTMLFormElement>) {
@@ -393,7 +395,7 @@ function WelcomeScreen({ nickname, onNicknameChange, onSubmit, profiles, onSelec
       <section className="welcome-copy">
         <div className="brand brand--large"><span aria-hidden="true">🐾</span> MeowMath</div>
         <p className="eyebrow">TEMPAT BERMAIN MATEMATIKA</p>
-        <h1>Ayo bangun Kota Meow dengan <em>caramu sendiri.</em></h1>
+        <h1>Ayo bangun Kota Mio dengan <em>caramu sendiri.</em></h1>
         <p className="welcome-lede">Mio akan menemanimu melihat, memutar, dan menyusun bangun ruang. Kita coba pelan-pelan, ya.</p>
         <ul className="welcome-benefits">
           <li>🔄 Putar bentuk sampai kamu mengenalnya</li>
@@ -416,7 +418,7 @@ function WelcomeScreen({ nickname, onNicknameChange, onSubmit, profiles, onSelec
               maxLength={20}
               autoComplete="off"
             />
-            <button aria-label="Masuk ke Kota Meow" className="primary-button primary-button--wide" type="submit" disabled={!nickname.trim()}>
+            <button aria-label="Masuk ke Kota Mio" className="primary-button primary-button--wide" type="submit" disabled={!nickname.trim()}>
               Mulai bermain →
             </button>
           </form>
@@ -451,13 +453,13 @@ interface TopbarProps {
 function Topbar({ profile, screen, completedCount, isOnline, onGoHome, onGoSettings, onSwitchProfile }: TopbarProps) {
   return (
     <header className="topbar">
-      <button type="button" className="brand brand--button" onClick={onGoHome} aria-label="Kembali ke Kota Meow">
+      <button type="button" className="brand brand--button" onClick={onGoHome} aria-label="Kembali ke Kota Mio">
         <span aria-hidden="true">🐾</span> MeowMath
       </button>
       <nav aria-label="Navigasi utama">
         <button type="button" className={`topbar-home-link ${screen === 'home' ? 'is-active' : ''}`} onClick={onGoHome}>
           <span aria-hidden="true">⌂</span>
-          <b>Kota Meow</b>
+          <b>Kota Mio</b>
           <small>{screen === 'home' ? 'Beranda' : 'Kembali ke beranda'}</small>
         </button>
       </nav>
@@ -497,7 +499,7 @@ function MainMenuScreen({ profile, latestResults, completedCount, isMissionLocke
     <main className="main-menu-page">
       <section className="main-menu-hero">
         <div className="main-menu-hero__copy">
-          <p className="eyebrow">KOTA MEOW MENUNGGUMU</p>
+          <p className="eyebrow">KOTA MIO MENUNGGUMU</p>
           <h1>Halo, {profile.nickname}!<br /><em>Hari ini mau mencoba apa?</em></h1>
           <p>Mio sudah menyiapkan beberapa tempat bermain. Pilih yang paling membuatmu penasaran.</p>
           <div className="main-menu-progress" aria-label="Progres belajar">
@@ -506,8 +508,8 @@ function MainMenuScreen({ profile, latestResults, completedCount, isMissionLocke
           </div>
         </div>
         <div className="main-menu-hero__art" aria-hidden="true">
-          <img className="city-map" src={cityMap} alt="Ilustrasi Kota Meow dengan bangunan berbentuk kubus dan balok." />
-          <img className="mio-hero" src={mioCat} alt="Mio kucing arsitek menunjuk peta Kota Meow." />
+          <img className="city-map" src={cityMap} alt="Ilustrasi Kota Mio dengan bangunan berbentuk kubus dan balok." />
+          <img className="mio-hero" src={mioCat} alt="Mio kucing arsitek menunjuk peta Kota Mio." />
         </div>
       </section>
 
@@ -515,16 +517,11 @@ function MainMenuScreen({ profile, latestResults, completedCount, isMissionLocke
         <div className="section-heading">
           <div>
             <p className="eyebrow">PILIH PETUALANGAN</p>
-            <h2 id="main-menu-heading" aria-label="Enam pintu Kota Meow">Mau bermain di mana?</h2>
+            <h2 id="main-menu-heading" aria-label="Enam pintu Kota Mio">Mau bermain di mana?</h2>
           </div>
           <p className="main-menu-board__hint">Tidak ada pilihan yang salah. Kamu boleh kembali kapan saja.</p>
         </div>
         <div className="main-menu-grid">
-          <button type="button" className="main-menu-card main-menu-card--missions" onClick={onGoMissions}>
-            <span className="main-menu-card__icon" aria-hidden="true">🗺️</span>
-            <span><b>Misi Kota Meow</b><small>{nextMissionLabel} →</small></span>
-            <i aria-hidden="true">→</i>
-          </button>
           <button aria-label="Materi Bangun Ruang" type="button" className="main-menu-card main-menu-card--materials" onClick={onGoMaterials}>
             <span className="main-menu-card__icon" aria-hidden="true">🔷</span>
             <span><b>Lihat bentuk</b><small>Putar dan kenali bangun ruang</small></span>
@@ -533,6 +530,11 @@ function MainMenuScreen({ profile, latestResults, completedCount, isMissionLocke
           <button aria-label="Jaring-jaring 3D" type="button" className="main-menu-card main-menu-card--nets" onClick={onGoNets}>
             <span className="main-menu-card__icon" aria-hidden="true">✂️</span>
             <span><b>Buka dan lipat</b><small>Lihat bentuk berubah menjadi 3D</small></span>
+            <i aria-hidden="true">→</i>
+          </button>
+          <button type="button" className="main-menu-card main-menu-card--missions" onClick={onGoMissions}>
+            <span className="main-menu-card__icon" aria-hidden="true">🗺️</span>
+            <span><b>Misi Kota Mio</b><small>{nextMissionLabel} →</small></span>
             <i aria-hidden="true">→</i>
           </button>
           <button aria-label="Studio Arsitek" type="button" className="main-menu-card main-menu-card--architecture" onClick={onGoArchitecture}>
@@ -580,9 +582,9 @@ interface MissionMapScreenProps {
 function MissionMapScreen({ latestResults, isMissionLocked, onStartMission, onGoHome, onGoTeacher }: MissionMapScreenProps) {
   return (
     <main className="home-page mission-map-page">
-      <button aria-label="Kembali ke menu utama Kota Meow" type="button" className="text-button" onClick={onGoHome}>← Kembali ke Kota Meow</button>
+      <button aria-label="Kembali ke menu utama Kota Mio" type="button" className="text-button" onClick={onGoHome}>← Kembali ke Kota Mio</button>
       <section className="mission-map-heading">
-        <div><p className="eyebrow">PETUALANGAN KOTA MEOW</p><h1>Langkahmu berikutnya</h1><p>Pilih cerita yang sudah terbuka. Kalau ingin mencoba lagi, pintunya selalu siap.</p></div>
+        <div><p className="eyebrow">PETUALANGAN KOTA MIO</p><h1>Langkahmu berikutnya</h1><p>Pilih cerita yang sudah terbuka. Kalau ingin mencoba lagi, pintunya selalu siap.</p></div>
         <span aria-hidden="true">🗺️</span>
       </section>
       <section className="mission-section" aria-labelledby="mission-heading">
@@ -618,7 +620,7 @@ function MissionMapScreen({ latestResults, isMissionLocked, onStartMission, onGo
 function NetsPage({ onGoHome, onGoMaterials }: { readonly onGoHome: () => void; readonly onGoMaterials: () => void }) {
   return (
     <main className="content-page nets-page">
-      <button aria-label="Kembali ke menu utama Kota Meow" type="button" className="text-button" onClick={onGoHome}>← Kembali ke Kota Meow</button>
+      <button aria-label="Kembali ke menu utama Kota Mio" type="button" className="text-button" onClick={onGoHome}>← Kembali ke Kota Mio</button>
       <section className="nets-hero">
         <div>
           <p className="eyebrow">COBA DENGAN TANGAN DAN MATA</p>
@@ -670,11 +672,11 @@ function ArchitecturePage({ designs, selectedDesignId, onGoHome, onNewDesign, on
 
   return (
     <main className="content-page architecture-page">
-      <button type="button" className="text-button" onClick={onGoHome}>← Kembali ke Kota Meow</button>
+      <button type="button" className="text-button" onClick={onGoHome}>← Kembali ke Kota Mio</button>
       <section className="architecture-page-hero">
         <div>
           <p className="eyebrow">WAKTUNYA BERKREASI</p>
-          <h1 aria-label="Jadilah arsitek Kota Meow">Bangun kota impianmu</h1>
+          <h1 aria-label="Jadilah arsitek Kota Mio">Bangun kota impianmu</h1>
           <p>Pilih bentuk, cari tempatnya, lalu susun bangunanmu di kanvas. Tidak perlu sempurna; yang penting kamu punya ide.</p>
         </div>
         <span aria-hidden="true">🏗️</span>
@@ -736,7 +738,7 @@ function TeacherScreen({ profiles, results, onGoHome, onErase }: TeacherScreenPr
 
   return (
     <main className="info-page">
-      <button aria-label="Kembali ke menu utama Kota Meow" type="button" className="text-button" onClick={onGoHome}>← Kembali ke Kota Meow</button>
+      <button aria-label="Kembali ke menu utama Kota Mio" type="button" className="text-button" onClick={onGoHome}>← Kembali ke Kota Mio</button>
       <section className="teacher-hero">
         <div>
           <p className="eyebrow">UNTUK PENDAMPING</p>
@@ -799,7 +801,7 @@ interface SettingsScreenProps {
 function SettingsScreen({ settings, onToggleSetting, onGoHome, onErase }: SettingsScreenProps) {
   return (
     <main className="info-page settings-page">
-      <button aria-label="Kembali ke menu utama Kota Meow" type="button" className="text-button" onClick={onGoHome}>← Kembali ke Kota Meow</button>
+      <button aria-label="Kembali ke menu utama Kota Mio" type="button" className="text-button" onClick={onGoHome}>← Kembali ke Kota Mio</button>
       <section className="settings-hero"><p className="eyebrow">BIAR MAKIN NYAMAN</p><h1>Atur pengalamanmu</h1><p>Pilih yang membuatmu lebih nyaman. Progresmu tetap aman.</p></section>
       <section className="settings-card">
         <SettingRow label="Dengarkan suara Mio" description="Mio membacakan instruksi saat kamu menekan tombol dengarkan." checked={settings.audioEnabled} onChange={() => onToggleSetting('audioEnabled')} />
@@ -832,7 +834,7 @@ function CompletionDialog({ completion, onClose }: { readonly completion: Comple
         <span className={`learning-status ${statusClass[result.status]}`}>{result.status}</span>
         <p>{message}</p>
         <dl><div><dt>Jawaban yang kamu temukan</dt><dd>{result.correct}/{result.total}</dd></div><div><dt>Petunjuk yang dipakai</dt><dd>{result.hintsUsed}</dd></div></dl>
-        <button aria-label="Kembali ke Kota Meow" type="button" className="primary-button primary-button--wide" onClick={onClose}>Kembali bermain →</button>
+        <button aria-label="Kembali ke Kota Mio" type="button" className="primary-button primary-button--wide" onClick={onClose}>Kembali bermain →</button>
       </section>
     </div>
   )

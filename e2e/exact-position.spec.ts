@@ -7,7 +7,7 @@ async function completeChoiceMission(page: Page, correctChoices: readonly number
     await expect(page.getByText('Hebat, tepat!')).toBeVisible()
     await page.getByRole('button', { name: step === correctChoices.length - 1 ? 'Selesaikan misi' : 'Lanjutkan' }).click()
   }
-  await page.getByRole('button', { name: /Kembali ke Kota Meow/ }).click()
+  await page.getByRole('button', { name: /Kembali ke Kota Mio/ }).click()
 }
 
 async function solveMatchGame(page: Page, pairs: readonly [string, string][]) {
@@ -31,7 +31,7 @@ async function completePencariKotak(page: Page) {
   await page.locator('.choice-button').nth(1).click()
   await page.getByRole('button', { name: 'Periksa jawaban' }).click()
   await page.getByRole('button', { name: 'Selesaikan misi' }).click()
-  await page.getByRole('button', { name: /Kembali ke Kota Meow/ }).click()
+  await page.getByRole('button', { name: /Kembali ke Kota Mio/ }).click()
 }
 
 async function completeDetektifKumis(page: Page) {
@@ -46,15 +46,15 @@ async function completeDetektifKumis(page: Page) {
   await page.locator('.choice-button').nth(2).click()
   await page.getByRole('button', { name: 'Periksa jawaban' }).click()
   await page.getByRole('button', { name: 'Selesaikan misi' }).click()
-  await page.getByRole('button', { name: /Kembali ke Kota Meow/ }).click()
+  await page.getByRole('button', { name: /Kembali ke Kota Mio/ }).click()
 }
 
 test('bangun dengan siluet sama di koordinat lain tidak diterima sebagai jawaban', async ({ page }) => {
   await page.goto('/')
   await page.getByLabel('Nama panggilan').fill('Posisi')
-  await page.getByRole('button', { name: /Masuk ke Kota Meow/ }).click()
+  await page.getByRole('button', { name: /Masuk ke Kota Mio/ }).click()
 
-  await page.getByRole('button', { name: /Misi Kota Meow/ }).click()
+  await page.getByRole('button', { name: /Misi Kota Mio/ }).click()
   await page.getByRole('button', { name: /^Mulai misi/ }).click()
   await completeChoiceMission(page, [1, 0, 0, 2, 0, 1])
   await page.locator('article').filter({ hasText: 'Pencari Kotak' }).getByRole('button', { name: /Mulai misi/ }).click()
@@ -64,26 +64,25 @@ test('bangun dengan siluet sama di koordinat lain tidak diterima sebagai jawaban
 
   await page.locator('article').filter({ hasText: 'Bengkel Blok' }).getByRole('button', { name: /Mulai misi/ }).click()
   await expect(page.getByRole('heading', { name: /Susun balok kecil/ })).toBeVisible()
+  await expect(page.getByText('Target Mio')).toHaveCount(0)
+  await expect(page.locator('.builder-cell.is-target')).toHaveCount(0)
 
-  // Soal pertama memakai ukuran grid yang sama persis dengan cetak biru.
-  // Susun keenam blok pada satu baris dan dua lantai.
+  // Soal pertama meminta balok dengan tiga kolom dan dua lantai.
   for (const floor of [1, 2]) {
     for (const column of [1, 2, 3]) {
-      await page.getByRole('button', { name: `Tambah blok kolom ${column}, baris 1, lantai ${floor}; posisi target` }).click()
+      await page.getByRole('button', { name: `Tambah blok kolom ${column}, baris 1, lantai ${floor}` }).click()
     }
   }
   await page.getByRole('button', { name: 'Periksa jawaban' }).click()
   await expect(page.getByText('Hebat, tepat!')).toBeVisible()
 
-  // Soal perbaikan sengaja dimulai dari koordinat salah. Struktur yang hampir
-  // sama tidak diterima sampai blok dipindahkan ke titik cetak biru.
+  // Soal perbaikan dimulai dari bentuk yang salah; susun sesuai petunjuk soal.
   await page.getByRole('button', { name: 'Lanjutkan' }).click()
   await page.getByRole('button', { name: 'Periksa jawaban' }).click()
   await expect(page.getByText('Belum tepat, coba lagi.')).toBeVisible()
-  await expect(page.locator('.builder-cell.is-misplaced')).toHaveCount(1)
-  await expect(page.locator('.builder-cell.is-target')).toHaveCount(1)
+  await expect(page.locator('.builder-cell.is-target, .builder-cell.is-misplaced')).toHaveCount(0)
   await page.getByRole('button', { name: 'Hapus blok kolom 2, baris 2, lantai 1' }).click()
-  await page.getByRole('button', { name: 'Tambah blok kolom 1, baris 2, lantai 1; posisi target' }).click()
+  await page.getByRole('button', { name: 'Tambah blok kolom 1, baris 2, lantai 1' }).click()
   await page.getByRole('button', { name: 'Periksa jawaban' }).click()
   await expect(page.getByText('Hebat, tepat!')).toBeVisible()
 
@@ -104,7 +103,7 @@ test('bangun dengan siluet sama di koordinat lain tidak diterima sebagai jawaban
   await page.getByRole('button', { name: 'Periksa jawaban' }).click()
   await expect(page.getByText('Hebat, tepat!')).toBeVisible()
   await page.getByRole('button', { name: 'Selesaikan misi' }).click()
-  await page.getByRole('button', { name: /Kembali ke Kota Meow/ }).click()
+  await page.getByRole('button', { name: /Kembali ke Kota Mio/ }).click()
 
   await page.locator('article').filter({ hasText: 'Menara Tiga Arah' }).getByRole('button', { name: /Mulai misi/ }).click()
   await page.locator('.projection-card').nth(2).click()

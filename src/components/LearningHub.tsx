@@ -84,7 +84,7 @@ export function LearningHub({ onGoHome, onOpenNets }: LearningHubProps) {
 
   return (
     <main className="content-page learning-hub-page">
-      <button aria-label="Kembali ke menu utama Kota Meow" type="button" className="text-button" onClick={onGoHome}>← Kembali ke Kota Meow</button>
+      <button aria-label="Kembali ke menu utama Kota Mio" type="button" className="text-button" onClick={onGoHome}>← Kembali ke Kota Mio</button>
       <section className="resource-hero">
         <div>
           <p className="eyebrow">YUK KENALAN DENGAN BENTUK</p>
@@ -213,7 +213,7 @@ export function CurriculumMap({ onGoHome }: CurriculumMapProps) {
   const { officialCp, meowMathProposal, schoolDecision } = curriculumMenuData
   return (
     <main className="content-page curriculum-page">
-      <button aria-label="Kembali ke menu utama Kota Meow" type="button" className="text-button" onClick={onGoHome}>← Kembali ke Kota Meow</button>
+      <button aria-label="Kembali ke menu utama Kota Mio" type="button" className="text-button" onClick={onGoHome}>← Kembali ke Kota Mio</button>
       <section className="curriculum-hero">
         <div>
           <p className="eyebrow">UNTUK YANG INGIN TAHU LEBIH BANYAK</p>
