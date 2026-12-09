@@ -3,6 +3,7 @@ import mioCat from './assets/mio-cat-architect.svg'
 import cityMap from './assets/meow-city-map.svg'
 import geometryBadge from './assets/geometry-badge.svg'
 import { CurriculumMap, LearningHub } from './components/LearningHub'
+import { ArchitectureLoadingScreen } from './components/ArchitectureLoadingScreen'
 import type { MissionScore } from './components/MissionPlayer'
 import type { ArchitecturePresetId, ArchitectureStudioDesign } from './components/ArchitectureStudio'
 import { missionById, missions, type LearningStatus, type MissionDefinition, type MissionId } from './content/missions'
@@ -66,6 +67,7 @@ function toArchitecturePresetId(value: string): ArchitecturePresetId {
 }
 
 function App() {
+  const openArchitectureFromLink = new URLSearchParams(window.location.search).get('menu') === 'bangun-kotamu'
   const [screen, setScreen] = useState<Screen>('welcome')
   const [profiles, setProfiles] = useState<LearnerProfile[]>([])
   const [activeProfile, setActiveProfile] = useState<LearnerProfile | null>(null)
@@ -75,9 +77,13 @@ function App() {
   const [creativeDesigns, setCreativeDesigns] = useState<CreativeDesign[]>([])
   const [selectedDesignId, setSelectedDesignId] = useState<string | null>(null)
   const [editingDesignId, setEditingDesignId] = useState<string | null>(null)
+  const [studioResetToken, setStudioResetToken] = useState(0)
+  const [architectureLibraryReady, setArchitectureLibraryReady] = useState(true)
+  const [architectureLibraryError, setArchitectureLibraryError] = useState(false)
   const [activeMissionId, setActiveMissionId] = useState<MissionId | null>(null)
   const [completion, setCompletion] = useState<Completion | null>(null)
   const [newNickname, setNewNickname] = useState('')
+  const [profileError, setProfileError] = useState('')
   const [isLoading, setIsLoading] = useState(true)
   const [isOnline, setIsOnline] = useState(navigator.onLine)
 
@@ -96,10 +102,20 @@ function App() {
       setSettings(storedSettings)
       setAllResults(storedResults)
       if (storedProfiles.length > 0) {
-        setActiveProfile(storedProfiles[0])
-        const profileResults = storedResults.filter((result) => result.profileId === storedProfiles[0].id)
+        const profile = storedProfiles[0]
+        setActiveProfile(profile)
+        const profileResults = storedResults.filter((result) => result.profileId === profile.id)
         setResults(profileResults)
-        setScreen('home')
+        if (openArchitectureFromLink) await openArchitectureForProfile(profile.id)
+        else setScreen('home')
+      } else if (openArchitectureFromLink) {
+        // A direct studio link should open on a new phone without requiring
+        // the learner to complete the regular profile form first.
+        const profile = await createProfile('Arsitek')
+        setProfiles([profile])
+        setActiveProfile(profile)
+        setResults([])
+        await openArchitectureForProfile(profile.id)
       }
       setIsLoading(false)
     }
@@ -137,8 +153,26 @@ function App() {
     )))
   }
 
+  async function openArchitectureForProfile(profileId: string) {
+    if (screen !== 'architecture') {
+      setSelectedDesignId(null)
+      setEditingDesignId(null)
+    }
+    setArchitectureLibraryReady(false)
+    setArchitectureLibraryError(false)
+    setScreen('architecture')
+    try {
+      await reloadCreativeDesigns(profileId)
+    } catch {
+      setArchitectureLibraryError(true)
+    } finally {
+      setArchitectureLibraryReady(true)
+    }
+  }
+
   async function handleCreateProfile(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    setProfileError('')
     try {
       const profile = await createProfile(newNickname)
       setNewNickname('')
@@ -148,9 +182,10 @@ function App() {
       setSelectedDesignId(null)
       setEditingDesignId(null)
       await reloadData(profile.id)
-      setScreen('home')
+      if (openArchitectureFromLink) await openArchitectureForProfile(profile.id)
+      else setScreen('home')
     } catch {
-      // The visible form hint handles the only expected validation error.
+      setProfileError('Profil belum bisa dibuat. Coba muat ulang halaman, lalu masuk lagi.')
     }
   }
 
@@ -201,12 +236,20 @@ function App() {
     if (!activeProfile) return
     // Opening the studio from another page starts a clean draft. A saved card
     // can still be selected explicitly from the local gallery.
-    if (screen !== 'architecture') {
-      setSelectedDesignId(null)
-      setEditingDesignId(null)
+    await openArchitectureForProfile(activeProfile.id)
+  }
+
+  async function retryArchitectureLibrary() {
+    if (!activeProfile) return
+    setArchitectureLibraryReady(false)
+    setArchitectureLibraryError(false)
+    try {
+      await reloadCreativeDesigns(activeProfile.id)
+    } catch {
+      setArchitectureLibraryError(true)
+    } finally {
+      setArchitectureLibraryReady(true)
     }
-    setScreen('architecture')
-    await reloadCreativeDesigns(activeProfile.id)
   }
 
   async function saveArchitectureDesign(design: ArchitectureStudioDesign) {
@@ -229,7 +272,7 @@ function App() {
   async function removeArchitectureDesign(id: string) {
     if (!activeProfile) return
     const design = creativeDesigns.find((item) => item.id === id)
-    if (!design || !window.confirm(`Hapus karya “${design.title}” dari perangkat ini?`)) return
+    if (!design) return
     await deleteCreativeDesign(id)
     if (selectedDesignId === id) setSelectedDesignId(null)
     if (editingDesignId === id) setEditingDesignId(null)
@@ -283,8 +326,9 @@ function App() {
     return (
       <WelcomeScreen
         nickname={newNickname}
-        onNicknameChange={setNewNickname}
+        onNicknameChange={(value) => { setNewNickname(value); setProfileError('') }}
         onSubmit={handleCreateProfile}
+        error={profileError}
         profiles={profiles}
         onSelectProfile={selectProfile}
       />
@@ -293,7 +337,7 @@ function App() {
 
   return (
     <div className="app-shell">
-      <Topbar
+      {screen !== 'architecture' ? <Topbar
         profile={activeProfile}
         screen={screen}
         completedCount={completedCount}
@@ -301,7 +345,7 @@ function App() {
         onGoHome={() => setScreen('home')}
         onGoSettings={() => setScreen('settings')}
         onSwitchProfile={() => setScreen('welcome')}
-      />
+      /> : null}
       {screen === 'home' && (
         <MainMenuScreen
           profile={activeProfile}
@@ -337,10 +381,14 @@ function App() {
         <ArchitecturePage
           designs={creativeDesigns}
           selectedDesignId={selectedDesignId}
+          activeDesignId={editingDesignId}
+          libraryReady={architectureLibraryReady}
+          libraryError={architectureLibraryError}
           onGoHome={() => setScreen('home')}
           onNewDesign={() => {
             setSelectedDesignId(null)
             setEditingDesignId(null)
+            setStudioResetToken((value) => value + 1)
           }}
           onSelectDesign={(id) => {
             setSelectedDesignId(id)
@@ -348,6 +396,8 @@ function App() {
           }}
           onDeleteDesign={removeArchitectureDesign}
           onSave={saveArchitectureDesign}
+          onRetryLibrary={() => void retryArchitectureLibrary()}
+          studioResetToken={studioResetToken}
         />
       )}
       {screen === 'teacher' && (
@@ -383,11 +433,12 @@ interface WelcomeScreenProps {
   readonly nickname: string
   readonly onNicknameChange: (value: string) => void
   readonly onSubmit: (event: React.FormEvent<HTMLFormElement>) => void
+  readonly error: string
   readonly profiles: readonly LearnerProfile[]
   readonly onSelectProfile: (profile: LearnerProfile) => void
 }
 
-function WelcomeScreen({ nickname, onNicknameChange, onSubmit, profiles, onSelectProfile }: WelcomeScreenProps) {
+function WelcomeScreen({ nickname, onNicknameChange, onSubmit, error, profiles, onSelectProfile }: WelcomeScreenProps) {
   return (
     <main className="welcome-page">
       <div className="welcome-decoration welcome-decoration--one" />
@@ -418,6 +469,7 @@ function WelcomeScreen({ nickname, onNicknameChange, onSubmit, profiles, onSelec
               maxLength={20}
               autoComplete="off"
             />
+            {error ? <p className="welcome-form-error" role="alert">{error}</p> : null}
             <button aria-label="Masuk ke Kota Mio" className="primary-button primary-button--wide" type="submit" disabled={!nickname.trim()}>
               Mulai bermain →
             </button>
@@ -651,14 +703,20 @@ function NetsPage({ onGoHome, onGoMaterials }: { readonly onGoHome: () => void; 
 interface ArchitecturePageProps {
   readonly designs: readonly CreativeDesign[]
   readonly selectedDesignId: string | null
+  readonly activeDesignId: string | null
+  readonly libraryReady: boolean
+  readonly libraryError: boolean
+  readonly studioResetToken: number
   readonly onGoHome: () => void
   readonly onNewDesign: () => void
   readonly onSelectDesign: (id: string) => void
   readonly onDeleteDesign: (id: string) => void | Promise<void>
   readonly onSave: (design: ArchitectureStudioDesign) => void | Promise<void>
+  readonly onRetryLibrary: () => void
 }
 
-function ArchitecturePage({ designs, selectedDesignId, onGoHome, onNewDesign, onSelectDesign, onDeleteDesign, onSave }: ArchitecturePageProps) {
+function ArchitecturePage({ designs, selectedDesignId, activeDesignId, libraryReady, libraryError, studioResetToken, onGoHome, onNewDesign, onSelectDesign, onDeleteDesign, onSave, onRetryLibrary }: ArchitecturePageProps) {
+  const [minimumLoadingComplete, setMinimumLoadingComplete] = useState(false)
   const selected = designs.find((design) => design.id === selectedDesignId)
   const initialDesign = selected
     ? {
@@ -670,49 +728,30 @@ function ArchitecturePage({ designs, selectedDesignId, onGoHome, onNewDesign, on
       }
     : undefined
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => setMinimumLoadingComplete(true), 1500)
+    return () => window.clearTimeout(timer)
+  }, [])
+
   return (
-    <main className="content-page architecture-page">
-      <button type="button" className="text-button" onClick={onGoHome}>← Kembali ke Kota Mio</button>
-      <section className="architecture-page-hero">
-        <div>
-          <p className="eyebrow">WAKTUNYA BERKREASI</p>
-          <h1 aria-label="Jadilah arsitek Kota Mio">Bangun kota impianmu</h1>
-          <p>Pilih bentuk, cari tempatnya, lalu susun bangunanmu di kanvas. Tidak perlu sempurna; yang penting kamu punya ide.</p>
-        </div>
-        <span aria-hidden="true">🏗️</span>
-      </section>
-
-      <section className="saved-designs" aria-labelledby="saved-designs-heading">
-        <div className="section-heading">
-          <div><p className="eyebrow">GALERI LOKAL</p><h2 id="saved-designs-heading">Karya tersimpan</h2></div>
-          <button type="button" className="secondary-button" onClick={onNewDesign}>+ Karya baru</button>
-        </div>
-        {designs.length === 0 ? (
-          <p className="saved-designs__empty">Belum ada karya tersimpan. Mulai dengan kanvas bebas atau salah satu contoh Mio di bawah.</p>
-        ) : (
-          <div className="saved-designs__list">
-            {designs.map((design) => (
-              <article className={selected?.id === design.id ? 'is-selected' : ''} key={design.id}>
-                <button type="button" className="saved-designs__open" onClick={() => onSelectDesign(design.id)}>
-                  <span aria-hidden="true">🧱</span>
-                  <span><b>{design.title}</b><small>{design.placedSolids?.length ?? design.shape.length} bangun · {design.grid.width} × {design.grid.height} × {design.grid.depth}</small></span>
-                </button>
-                <button type="button" className="saved-designs__delete" aria-label={`Hapus karya ${design.title}`} onClick={() => void onDeleteDesign(design.id)}>×</button>
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
-
-      <Suspense fallback={<LoadingScreen />}>
-        <ArchitectureStudio
-          key={selected?.id ?? 'new-architecture-design'}
-          initialDesign={initialDesign}
-          onSave={onSave}
-          maxCells={96}
-        />
-      </Suspense>
-    </main>
+    <Suspense fallback={<ArchitectureLoadingScreen />}>
+      <ArchitectureStudio
+        key={`${selected?.id ?? 'new-architecture-design'}-${studioResetToken}`}
+        initialDesign={initialDesign}
+        onSave={onSave}
+        onGoHome={onGoHome}
+        onNewDesign={onNewDesign}
+        savedDesigns={designs}
+        activeDesignId={activeDesignId}
+        onOpenDesign={onSelectDesign}
+        onDeleteDesign={onDeleteDesign}
+        libraryReady={libraryReady}
+        libraryError={libraryError}
+        onRetryLibrary={onRetryLibrary}
+        minimumLoadingComplete={minimumLoadingComplete}
+        maxCells={200}
+      />
+    </Suspense>
   )
 }
 
